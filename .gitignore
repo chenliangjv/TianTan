@@ -14,6 +14,11 @@ node_modules/
 .cache/
 dist/
 build/
+!/frontendcg/src/assets/modelLOD/build/
+/frontendcg/src/assets/modelLOD/build/*
+!/frontendcg/src/assets/modelLOD/build/BinaryHeap.js
+!/frontendcg/src/assets/modelLOD/build/fullStackLodControl.js
+!/frontendcg/src/assets/modelLOD/build/three.module.js
 target/
 coverage/
 *.tsbuildinfo

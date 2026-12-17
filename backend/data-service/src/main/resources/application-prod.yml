@@ -7,9 +7,9 @@ spring:
       on-profile: prod
   servlet:
     multipart:
-      location: ${TIANTAN_STORAGE_TEMP:/epfs/TianTanSystem/tmp}/data-service
+      location: ${TIANTAN_STORAGE_TEMP:/root/epfs/TianTanSystem/tmp}/data-service
 
 storage:
-  root-path: ${TIANTAN_STORAGE_ROOT:/epfs/TianTanSystem/data}
-  temp-path: ${TIANTAN_STORAGE_TEMP:/epfs/TianTanSystem/tmp}
+  root-path: ${TIANTAN_STORAGE_ROOT:/root/epfs/TianTanSystem/data}
+  temp-path: ${TIANTAN_STORAGE_TEMP:/root/epfs/TianTanSystem/tmp}
   nginx-base-url: ${TIANTAN_STORAGE_PUBLIC_BASE:}

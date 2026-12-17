@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import { createKeyboardRoaming } from './keyboardRoaming.js';
+
+let SparkRenderer, SplatMesh;
+const simdProbe = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
+const supportsSimd = typeof WebAssembly !== 'undefined' && WebAssembly.validate(simdProbe);
 
 const origin = location.origin;
 const send = (type, payload = {}) => parent.postMessage({ channel: 'tiantan-gaussian', type, ...payload }, origin);
@@ -132,4 +135,10 @@ addEventListener('message', event => {
 });
 addEventListener('pagehide', dispose);
 addEventListener('unhandledrejection', event => { if (event.reason?.name !== 'AbortError') fail(event.reason); });
-send('ready');
+try {
+  const modulePath = supportsSimd ? './vendor/spark.module.js' : './vendor/spark.nosimd.module.js';
+  ({ SparkRenderer, SplatMesh } = await import(modulePath));
+  send('ready');
+} catch (error) {
+  fail(error);
+}

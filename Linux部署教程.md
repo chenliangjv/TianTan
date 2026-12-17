@@ -1,6 +1,8 @@
 # 天坛三维可视化系统 Linux 部署教程
 
-本文以当前工程为准，介绍从 Windows 开发机打包，到 Linux 服务器 `/epfs/TianTanSystem` 目录运行系统的完整流程。
+本文以当前工程为准，介绍从 Windows 开发机打包，到 Linux 服务器 `/root/epfs/TianTanSystem` 目录运行系统的完整流程。
+
+当前服务器的部署目录位于 `/root` 下。若按文中的 `tiantan` 账号运行服务，必须先确保该账号能穿越 `/root` 和 `/root/epfs`，并能读写应用所需目录；仅给 `TianTanSystem` 目录执行 `chown` 并不足够。以 `root` 账号启动时，需相应调整文中的 `sudo -u tiantan` 和 systemd `User`/`Group` 示例。
 
 当前工程包含：
 
@@ -17,7 +19,7 @@
   │
   ▼
 Nginx :80
-  ├── /              -> /epfs/TianTanSystem/frontend/dist
+  ├── /              -> /root/epfs/TianTanSystem/frontend/dist
   ├── /api/data      -> Gateway :8080
   └── /api/scheduling -> Gateway :8080
                               ├── Data Service :8081
@@ -29,7 +31,7 @@ Nginx :80
 服务器使用以下目录：
 
 ```text
-/epfs/TianTanSystem/
+/root/epfs/TianTanSystem/
 ├── app/
 │   ├── data-service.jar
 │   ├── gateway-service.jar
@@ -286,26 +288,26 @@ sudo useradd --system --create-home --shell /usr/sbin/nologin tiantan
 
 ```bash
 sudo mkdir -p \
-  /epfs/TianTanSystem/app \
-  /epfs/TianTanSystem/frontend/dist \
-  /epfs/TianTanSystem/data/models \
-  /epfs/TianTanSystem/data/pointclouds \
-  /epfs/TianTanSystem/data/gaussians \
-  /epfs/TianTanSystem/data/design-images \
-  /epfs/TianTanSystem/tmp/data-service \
-  /epfs/TianTanSystem/tmp/gateway \
-  /epfs/TianTanSystem/logs/data-service \
-  /epfs/TianTanSystem/logs/gateway \
-  /epfs/TianTanSystem/logs/scheduling-service \
-  /epfs/TianTanSystem/config \
-  /epfs/TianTanSystem/run
+  /root/epfs/TianTanSystem/app \
+  /root/epfs/TianTanSystem/frontend/dist \
+  /root/epfs/TianTanSystem/data/models \
+  /root/epfs/TianTanSystem/data/pointclouds \
+  /root/epfs/TianTanSystem/data/gaussians \
+  /root/epfs/TianTanSystem/data/design-images \
+  /root/epfs/TianTanSystem/tmp/data-service \
+  /root/epfs/TianTanSystem/tmp/gateway \
+  /root/epfs/TianTanSystem/logs/data-service \
+  /root/epfs/TianTanSystem/logs/gateway \
+  /root/epfs/TianTanSystem/logs/scheduling-service \
+  /root/epfs/TianTanSystem/config \
+  /root/epfs/TianTanSystem/run
 ```
 
 授权：
 
 ```bash
-sudo chown -R tiantan:tiantan /epfs/TianTanSystem
-sudo chmod -R u+rwX /epfs/TianTanSystem
+sudo chown -R tiantan:tiantan /root/epfs/TianTanSystem
+sudo chmod -R u+rwX /root/epfs/TianTanSystem
 ```
 
 注意：模型、点云和高斯文件可能很大，确认 `/epfs` 有足够磁盘空间：
@@ -331,8 +333,8 @@ ssh user@SERVER_IP
 在服务器解压：
 
 ```bash
-sudo unzip -o /tmp/tiantan-release.zip -d /epfs/TianTanSystem/
-sudo chown -R tiantan:tiantan /epfs/TianTanSystem
+sudo unzip -o /tmp/tiantan-release.zip -d /root/epfs/TianTanSystem/
+sudo chown -R tiantan:tiantan /root/epfs/TianTanSystem
 ```
 
 如果压缩包内没有直接对应到 `app`、`frontend/dist`，可以使用 rsync 分开上传：
@@ -347,11 +349,11 @@ scp D:\Projects\chonggou\Tiantan\backend\scheduling-service\target\scheduling-se
 服务器上执行：
 
 ```bash
-sudo cp /tmp/data-service.jar /epfs/TianTanSystem/app/data-service.jar
-sudo cp /tmp/gateway-service.jar /epfs/TianTanSystem/app/gateway-service.jar
-sudo cp /tmp/scheduling-service.jar /epfs/TianTanSystem/app/scheduling-service.jar
-sudo cp -r /tmp/tiantan-frontend/* /epfs/TianTanSystem/frontend/dist/
-sudo chown -R tiantan:tiantan /epfs/TianTanSystem
+sudo cp /tmp/data-service.jar /root/epfs/TianTanSystem/app/data-service.jar
+sudo cp /tmp/gateway-service.jar /root/epfs/TianTanSystem/app/gateway-service.jar
+sudo cp /tmp/scheduling-service.jar /root/epfs/TianTanSystem/app/scheduling-service.jar
+sudo cp -r /tmp/tiantan-frontend/* /root/epfs/TianTanSystem/frontend/dist/
+sudo chown -R tiantan:tiantan /root/epfs/TianTanSystem
 ```
 
 ## 九、配置 MySQL
@@ -411,7 +413,7 @@ mysql -h DB_HOST -u tiantan -p -e "SELECT 1"
 在服务器创建：
 
 ```bash
-sudo nano /epfs/TianTanSystem/config/tiantan.env
+sudo nano /root/epfs/TianTanSystem/config/tiantan.env
 ```
 
 内容示例：
@@ -423,8 +425,8 @@ SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/tiantan_db?createDatabaseIfNot
 SPRING_DATASOURCE_USERNAME=tiantan
 SPRING_DATASOURCE_PASSWORD=请替换为强密码
 
-TIANTAN_STORAGE_ROOT=/epfs/TianTanSystem/data
-TIANTAN_STORAGE_TEMP=/epfs/TianTanSystem/tmp
+TIANTAN_STORAGE_ROOT=/root/epfs/TianTanSystem/data
+TIANTAN_STORAGE_TEMP=/root/epfs/TianTanSystem/tmp
 
 TIANTAN_DATA_SERVICE_PORT=8081
 TIANTAN_GATEWAY_PORT=8080
@@ -444,8 +446,8 @@ TIANTAN_MAX_REQUEST_SIZE=20GB
 保护密码文件：
 
 ```bash
-sudo chown root:tiantan /epfs/TianTanSystem/config/tiantan.env
-sudo chmod 640 /epfs/TianTanSystem/config/tiantan.env
+sudo chown root:tiantan /root/epfs/TianTanSystem/config/tiantan.env
+sudo chmod 640 /root/epfs/TianTanSystem/config/tiantan.env
 ```
 
 ## 十一、先手动启动后端验证
@@ -455,9 +457,9 @@ sudo chmod 640 /epfs/TianTanSystem/config/tiantan.env
 ```bash
 sudo -u tiantan bash -c '
   set -a
-  . /epfs/TianTanSystem/config/tiantan.env
+  . /root/epfs/TianTanSystem/config/tiantan.env
   set +a
-  exec java -jar /epfs/TianTanSystem/app/data-service.jar \
+  exec java -jar /root/epfs/TianTanSystem/app/data-service.jar \
     --spring.profiles.active=prod
 '
 ```
@@ -474,9 +476,9 @@ Started ModelDataApplication
 ```bash
 sudo -u tiantan bash -c '
   set -a
-  . /epfs/TianTanSystem/config/tiantan.env
+  . /root/epfs/TianTanSystem/config/tiantan.env
   set +a
-  exec java -jar /epfs/TianTanSystem/app/scheduling-service.jar
+  exec java -jar /root/epfs/TianTanSystem/app/scheduling-service.jar
 '
 ```
 
@@ -485,9 +487,9 @@ sudo -u tiantan bash -c '
 ```bash
 sudo -u tiantan bash -c '
   set -a
-  . /epfs/TianTanSystem/config/tiantan.env
+  . /root/epfs/TianTanSystem/config/tiantan.env
   set +a
-  exec java -jar /epfs/TianTanSystem/app/gateway-service.jar \
+  exec java -jar /root/epfs/TianTanSystem/app/gateway-service.jar \
     --spring.profiles.active=prod
 '
 ```
@@ -532,15 +534,15 @@ Wants=mysql.service
 Type=simple
 User=tiantan
 Group=tiantan
-WorkingDirectory=/epfs/TianTanSystem
-EnvironmentFile=/epfs/TianTanSystem/config/tiantan.env
-ExecStart=/usr/bin/java -Xms512m -Xmx4g -jar /epfs/TianTanSystem/app/data-service.jar --spring.profiles.active=prod
+WorkingDirectory=/root/epfs/TianTanSystem
+EnvironmentFile=/root/epfs/TianTanSystem/config/tiantan.env
+ExecStart=/usr/bin/java -Xms512m -Xmx4g -jar /root/epfs/TianTanSystem/app/data-service.jar --spring.profiles.active=prod
 Restart=on-failure
 RestartSec=10
 SuccessExitStatus=143
 LimitNOFILE=65535
-StandardOutput=append:/epfs/TianTanSystem/logs/data-service/service.log
-StandardError=append:/epfs/TianTanSystem/logs/data-service/service-error.log
+StandardOutput=append:/root/epfs/TianTanSystem/logs/data-service/service.log
+StandardError=append:/root/epfs/TianTanSystem/logs/data-service/service-error.log
 
 [Install]
 WantedBy=multi-user.target
@@ -566,15 +568,15 @@ Wants=tiantan-data.service
 Type=simple
 User=tiantan
 Group=tiantan
-WorkingDirectory=/epfs/TianTanSystem
-EnvironmentFile=/epfs/TianTanSystem/config/tiantan.env
-ExecStart=/usr/bin/java -Xms256m -Xmx2g -jar /epfs/TianTanSystem/app/scheduling-service.jar
+WorkingDirectory=/root/epfs/TianTanSystem
+EnvironmentFile=/root/epfs/TianTanSystem/config/tiantan.env
+ExecStart=/usr/bin/java -Xms256m -Xmx2g -jar /root/epfs/TianTanSystem/app/scheduling-service.jar
 Restart=on-failure
 RestartSec=10
 SuccessExitStatus=143
 LimitNOFILE=65535
-StandardOutput=append:/epfs/TianTanSystem/logs/scheduling-service/service.log
-StandardError=append:/epfs/TianTanSystem/logs/scheduling-service/service-error.log
+StandardOutput=append:/root/epfs/TianTanSystem/logs/scheduling-service/service.log
+StandardError=append:/root/epfs/TianTanSystem/logs/scheduling-service/service-error.log
 
 [Install]
 WantedBy=multi-user.target
@@ -600,15 +602,15 @@ Wants=tiantan-data.service tiantan-scheduling.service
 Type=simple
 User=tiantan
 Group=tiantan
-WorkingDirectory=/epfs/TianTanSystem
-EnvironmentFile=/epfs/TianTanSystem/config/tiantan.env
-ExecStart=/usr/bin/java -Xms256m -Xmx2g -jar /epfs/TianTanSystem/app/gateway-service.jar --spring.profiles.active=prod
+WorkingDirectory=/root/epfs/TianTanSystem
+EnvironmentFile=/root/epfs/TianTanSystem/config/tiantan.env
+ExecStart=/usr/bin/java -Xms256m -Xmx2g -jar /root/epfs/TianTanSystem/app/gateway-service.jar --spring.profiles.active=prod
 Restart=on-failure
 RestartSec=10
 SuccessExitStatus=143
 LimitNOFILE=65535
-StandardOutput=append:/epfs/TianTanSystem/logs/gateway/service.log
-StandardError=append:/epfs/TianTanSystem/logs/gateway/service-error.log
+StandardOutput=append:/root/epfs/TianTanSystem/logs/gateway/service.log
+StandardError=append:/root/epfs/TianTanSystem/logs/gateway/service-error.log
 
 [Install]
 WantedBy=multi-user.target
@@ -684,7 +686,7 @@ server {
     listen [::]:80;
     server_name _;
 
-    root /epfs/TianTanSystem/frontend/dist;
+    root /root/epfs/TianTanSystem/frontend/dist;
     index index.html;
 
     client_max_body_size 20G;
@@ -788,8 +790,8 @@ curl -i http://127.0.0.1/api/data/design-images/list
 检查数据目录：
 
 ```bash
-find /epfs/TianTanSystem/data -maxdepth 2 -type d -print
-du -sh /epfs/TianTanSystem/data/*
+find /root/epfs/TianTanSystem/data -maxdepth 2 -type d -print
+du -sh /root/epfs/TianTanSystem/data/*
 ```
 
 ## 十六、更新版本
@@ -808,14 +810,14 @@ mvn -f backend\pom.xml clean package -DskipTests
 ### 2. 备份服务器配置
 
 ```bash
-sudo cp /epfs/TianTanSystem/config/tiantan.env /epfs/TianTanSystem/config/tiantan.env.bak.$(date +%Y%m%d%H%M%S)
+sudo cp /root/epfs/TianTanSystem/config/tiantan.env /root/epfs/TianTanSystem/config/tiantan.env.bak.$(date +%Y%m%d%H%M%S)
 ```
 
 不要删除以下目录：
 
 ```text
-/epfs/TianTanSystem/data
-/epfs/TianTanSystem/config
+/root/epfs/TianTanSystem/data
+/root/epfs/TianTanSystem/config
 ```
 
 ### 3. 上传并替换程序
@@ -836,12 +838,12 @@ sudo systemctl stop tiantan-gateway.service
 sudo systemctl stop tiantan-scheduling.service
 sudo systemctl stop tiantan-data.service
 
-sudo cp /tmp/data-service.jar /epfs/TianTanSystem/app/data-service.jar
-sudo cp /tmp/gateway-service.jar /epfs/TianTanSystem/app/gateway-service.jar
-sudo cp /tmp/scheduling-service.jar /epfs/TianTanSystem/app/scheduling-service.jar
+sudo cp /tmp/data-service.jar /root/epfs/TianTanSystem/app/data-service.jar
+sudo cp /tmp/gateway-service.jar /root/epfs/TianTanSystem/app/gateway-service.jar
+sudo cp /tmp/scheduling-service.jar /root/epfs/TianTanSystem/app/scheduling-service.jar
 
-sudo rsync -a --delete /tmp/tiantan-frontend/ /epfs/TianTanSystem/frontend/dist/
-sudo chown -R tiantan:tiantan /epfs/TianTanSystem/app /epfs/TianTanSystem/frontend
+sudo rsync -a --delete /tmp/tiantan-frontend/ /root/epfs/TianTanSystem/frontend/dist/
+sudo chown -R tiantan:tiantan /root/epfs/TianTanSystem/app /root/epfs/TianTanSystem/frontend
 
 sudo systemctl start tiantan-data.service
 sudo systemctl start tiantan-scheduling.service
@@ -849,7 +851,7 @@ sudo systemctl start tiantan-gateway.service
 sudo systemctl reload nginx
 ```
 
-`rsync --delete` 只允许用于前端 `dist` 目录，不要对 `/epfs/TianTanSystem/data` 使用，否则会删除已入库数据。
+`rsync --delete` 只允许用于前端 `dist` 目录，不要对 `/root/epfs/TianTanSystem/data` 使用，否则会删除已入库数据。
 
 ## 十七、备份与恢复
 
@@ -863,22 +865,22 @@ mysqldump \
   --single-transaction \
   --routines \
   --events \
-  tiantan_db > /epfs/TianTanSystem/config/tiantan_db_$(date +%Y%m%d_%H%M%S).sql
+  tiantan_db > /root/epfs/TianTanSystem/config/tiantan_db_$(date +%Y%m%d_%H%M%S).sql
 ```
 
 ### 2. 文件数据备份
 
 ```bash
 sudo tar -czf \
-  /epfs/TianTanSystem/config/tiantan_data_$(date +%Y%m%d_%H%M%S).tar.gz \
-  -C /epfs/TianTanSystem data
+  /root/epfs/TianTanSystem/config/tiantan_data_$(date +%Y%m%d_%H%M%S).tar.gz \
+  -C /root/epfs/TianTanSystem data
 ```
 
 大型点云和模型数据可能不适合压缩，可以使用 rsync 同步到备份磁盘：
 
 ```bash
 rsync -a --info=progress2 \
-  /epfs/TianTanSystem/data/ \
+  /root/epfs/TianTanSystem/data/ \
   /backup/TianTanSystem/data/
 ```
 
@@ -891,7 +893,7 @@ mysql -h 127.0.0.1 -u tiantan -p tiantan_db < /path/to/tiantan_db_backup.sql
 恢复文件后确认权限：
 
 ```bash
-sudo chown -R tiantan:tiantan /epfs/TianTanSystem/data
+sudo chown -R tiantan:tiantan /root/epfs/TianTanSystem/data
 ```
 
 ## 十八、常见问题排查
@@ -917,8 +919,8 @@ sudo journalctl -u tiantan-data.service -n 200 --no-pager
 
 - MySQL 地址、用户名、密码
 - MySQL 端口是否可访问
-- `/epfs/TianTanSystem/data` 是否存在
-- `/epfs/TianTanSystem/tmp` 是否有写权限
+- `/root/epfs/TianTanSystem/data` 是否存在
+- `/root/epfs/TianTanSystem/tmp` 是否有写权限
 - Java 版本是否满足要求
 
 ### 3. 页面能打开，但模型列表为空
@@ -941,14 +943,14 @@ sudo nginx -T | grep client_max_body_size
 检查环境变量：
 
 ```bash
-grep -E 'MAX_UPLOAD|MAX_REQUEST|STORAGE' /epfs/TianTanSystem/config/tiantan.env
+grep -E 'MAX_UPLOAD|MAX_REQUEST|STORAGE' /root/epfs/TianTanSystem/config/tiantan.env
 ```
 
 检查临时目录空间：
 
 ```bash
 df -h /epfs
-du -sh /epfs/TianTanSystem/tmp
+du -sh /root/epfs/TianTanSystem/tmp
 ```
 
 ### 5. WebSocket 连接失败
@@ -990,19 +992,19 @@ sudo systemctl enable nginx
 ### 7. 权限错误
 
 ```bash
-sudo chown -R tiantan:tiantan /epfs/TianTanSystem
-sudo chmod -R u+rwX /epfs/TianTanSystem
+sudo chown -R tiantan:tiantan /root/epfs/TianTanSystem
+sudo chmod -R u+rwX /root/epfs/TianTanSystem
 ```
 
 不要使用：
 
 ```bash
-chmod -R 777 /epfs/TianTanSystem
+chmod -R 777 /root/epfs/TianTanSystem
 ```
 
 ## 十九、部署完成检查清单
 
-- [ ] `/epfs/TianTanSystem/data` 已确认是正确的数据目录。
+- [ ] `/root/epfs/TianTanSystem/data` 已确认是正确的数据目录。
 - [ ] 已确认不会执行删库、删表、清空数据目录的操作。
 - [ ] MySQL 数据库连接正常。
 - [ ] 三个 jar 已上传。

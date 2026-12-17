@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'v
 import { RouterLink } from 'vue-router'
 import * as THREE from '../assets/modelLOD/build/three.module.js'
 import { LODScene, Viewer, modelLod } from '../assets/modelLOD/build/fullStackLodControl.js'
+import { renderableRootCode } from '../utils/modelRootCode.js'
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
 const WS_BASE = (import.meta.env.VITE_WS_URL || (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host).replace(/\/$/, '')
@@ -203,10 +204,10 @@ async function loadModel(model) {
     if (!Array.isArray(octrees) || !octrees.length) throw new Error('该模型没有可用的八叉树数据')
     if (current !== generation) return
     octreeIds = octrees.map(item => item.id)
-    const roots = octrees.map(item => `${item.id}_${item.rootNodeCode || '1'}`)
+    const roots = octrees.map(item => `${item.id}_${renderableRootCode(item.rootNodeCode)}`)
     lodManager.setRootNodeIds(roots)
     lodManager.setBaseUrl(`${API_BASE}/api/data/files/`)
-    const rootCode = octrees[0].rootNodeCode || '1'
+    const rootCode = renderableRootCode(octrees[0].rootNodeCode)
     const rootResponse = await api(`/api/data/files/${octreeIds[0]}/${rootCode}/${rootCode}.json`, { signal: abortController.signal })
     if (rootResponse.ok) {
       const root = await rootResponse.json()

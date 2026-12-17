@@ -111,13 +111,22 @@ public class LodWebSocketHandler extends TextWebSocketHandler {
         if (!isAabbInFrustum(node.minX, node.minY, node.minZ, node.maxX, node.maxY, node.maxZ, frustumPlanes)) {
             return false;
         }
-        // Without a usable bounding box there is no safe way to decide which
-        // descendants cover the node. Keep this node as the visible fallback.
-        if (!hasValidBounds(node.minX, node.minY, node.minZ, node.maxX, node.maxY, node.maxZ)) {
-            selected.add(node.visibleId);
-            return true;
-        }
         List<ModelNode> children = childrenByParent.getOrDefault(node.nodeCode, Collections.emptyList());
+        // A named source root is often only a directory containing node "1";
+        // it has neither bounds nor a GLB. Descend to renderable children
+        // instead of asking the browser for a non-existent root GLB.
+        if (!hasValidBounds(node.minX, node.minY, node.minZ, node.maxX, node.maxY, node.maxZ)) {
+            if (children.isEmpty()) {
+                selected.add(node.visibleId);
+                return true;
+            }
+            boolean selectedChild = false;
+            for (ModelNode child : children) {
+                if (selectModelNode(child, childrenByParent, cameraX, cameraY, cameraZ, frustumPlanes,
+                        viewportHeight, cameraFov, selected)) selectedChild = true;
+            }
+            return selectedChild;
+        }
         double projectedPixels = projectedPixels(node.minX, node.minY, node.minZ, node.maxX, node.maxY, node.maxZ,
                 cameraX, cameraY, cameraZ, viewportHeight, cameraFov);
         if (!children.isEmpty() && projectedPixels >= MODEL_REFINE_PIXELS) {

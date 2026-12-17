@@ -62,7 +62,7 @@ GET  /api/data/tasks/<taskId>
 GET  /api/data/statistics
 ```
 
-默认单个压缩包和单次请求上限均为 `20GB`。部署环境可使用 `TIANTAN_MAX_UPLOAD_SIZE`、`TIANTAN_MAX_REQUEST_SIZE` 调整；`TIANTAN_STORAGE_TEMP` 和 `TIANTAN_GATEWAY_UPLOAD_TEMP` 可指定大容量临时磁盘。
+默认单个压缩包和单次请求上限均为 `20GB`。部署环境可使用 `TIANTAN_MAX_UPLOAD_SIZE`、`TIANTAN_MAX_REQUEST_SIZE` 调整；`TIANTAN_STORAGE_TEMP` 指定数据服务和网关共用的临时根目录。
 
 模型入库完成后，模型展示页从模型列表加载模型，并通过 `/api/scheduling/ws` 使用后端视锥体 LOD 调度。点云入库完成后，在“点云展示”选择数据集即可使用 Three.js + Potree 进行真实点云渲染。
 

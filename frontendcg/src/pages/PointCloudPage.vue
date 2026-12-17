@@ -75,6 +75,16 @@ function clearCloud() {
   colorController?.dispose()
   colorController = null
   if (cloud) {
+    // potree-core adds node boxes to a separate "bbroot" under the scene,
+    // so removing the point cloud alone leaves those boxes behind.
+    const boxRoot = scene?.getObjectByName('bbroot')
+    boxRoot?.parent?.remove(boxRoot)
+    for (const box of cloud.boundingBoxNodes || []) {
+      box.geometry?.dispose()
+      if (Array.isArray(box.material)) box.material.forEach(material => material.dispose())
+      else box.material?.dispose()
+    }
+    if (cloud.boundingBoxNodes) cloud.boundingBoxNodes.length = 0
     scene?.remove(cloud)
     cloud.dispose?.()
   }
